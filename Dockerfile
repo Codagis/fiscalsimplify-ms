@@ -6,20 +6,18 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn -DskipTests package
+RUN mvn -DskipTests package -q && \
+    cp "$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' | head -n 1)" /app/application.jar
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build /app/application.jar app.jar
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
-# Usa o perfil homologação por padrão; pode ser sobrescrito no Railway via env.
-ENV SPRING_PROFILES_ACTIVE=homolog
-
-# Ajustes leves para container: menor risco de estourar memória.
-ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70 -XX:MinRAMPercentage=20"
+ENV SPRING_PROFILES_ACTIVE=homolog,railway
 
 EXPOSE 8081
 
-CMD ["java","-jar","app.jar"]
-
+ENTRYPOINT ["/docker-entrypoint.sh"]

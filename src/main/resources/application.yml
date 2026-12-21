@@ -6,6 +6,10 @@ spring:
     name: fiscalimplify
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  security:
+    user:
+      name: _api_only_
+      password: '{noop}_'
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/fiscaldb
     username: ${DB_USERNAME:postgres}
@@ -38,8 +42,15 @@ nuvemfiscal:
   client-id: ${NUVEM_CLIENT_ID:seu_client_id_sandbox}
   client-secret: ${NUVEM_CLIENT_SECRET:seu_client_secret_sandbox}
   ambiente: homologacao
+  scopes: ${NUVEM_SCOPES:empresa nfe nfce distribuicao-nfe}
   connect-timeout: 10000
   read-timeout: 30000
+  emissao:
+    poll-interval-ms: ${NUVEM_POLL_INTERVAL_MS:2000}
+    poll-max-wait-seconds: ${NUVEM_POLL_MAX_WAIT_SECONDS:120}
+  pdf:
+    max-tentativas: ${NUVEM_PDF_MAX_TENTATIVAS:12}
+    delay-ms: ${NUVEM_PDF_DELAY_MS:2500}
 
 springdoc:
   api-docs:
