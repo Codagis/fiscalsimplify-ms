@@ -1,0 +1,29 @@
+# HTTPS automatico (Let's Encrypt). So o que precisa ser publico passa daqui; o resto recebe 404.
+
+{$API_DOMAIN} {
+	request_body {
+		max_size 5MB
+	}
+
+	@app {
+		path /simplify /simplify/*
+		not path /simplify/actuator* /simplify/swagger-ui* /simplify/v3/api-docs*
+	}
+	handle @app {
+		reverse_proxy api:8081
+	}
+	handle {
+		respond 404
+	}
+}
+
+{$AUTH_DOMAIN} {
+	# O console administrativo do Keycloak fica fora da internet: acesse por tunel SSH na porta 8180.
+	@login path /realms/* /resources/*
+	handle @login {
+		reverse_proxy keycloak:8080
+	}
+	handle {
+		respond 404
+	}
+}

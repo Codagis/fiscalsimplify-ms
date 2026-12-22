@@ -1,16 +1,16 @@
 package com.fiscalimplify.fiscalimplify;
 
+import com.fiscalimplify.fiscalimplify.support.SecurityTestSupport;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
 /**
- * Classe de teste responsável pela verificação de carregamento do contexto Spring Boot.
+ * Garante que a aplicação sobe em banco descartável.
  *
- * @author Fiscalimplify
- * @version 1.0
+ * @author LuisHenrique
+ * @version 1.0.0
+ * @since 22/12/2026
  */
-@SpringBootTest
-class FiscalimplifyApplicationTests {
+class FiscalimplifyApplicationTests extends SecurityTestSupport {
 
 	@Test
 	void contextLoads() {

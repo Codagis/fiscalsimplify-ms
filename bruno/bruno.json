@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Fiscal Simplify",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

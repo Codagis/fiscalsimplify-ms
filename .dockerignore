@@ -1,0 +1,6 @@
+# So entra na imagem o que o build usa: segredos, certificados e bancos locais ficam de fora.
+*
+!pom.xml
+!src
+src/test
+!docker-entrypoint.sh

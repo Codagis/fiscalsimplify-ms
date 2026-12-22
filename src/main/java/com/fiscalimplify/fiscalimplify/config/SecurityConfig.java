@@ -2,6 +2,7 @@ package com.fiscalimplify.fiscalimplify.config;
 
 import com.fiscalimplify.fiscalimplify.security.ApiKeyAuthenticationFilter;
 import com.fiscalimplify.fiscalimplify.security.WebhookSecretAuthenticationFilter;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -45,6 +47,14 @@ public class SecurityConfig {
     @Value("${fiscalimplify.security.disable:false}")
     private boolean securityDisabled;
 
+    @PostConstruct
+    void requireSecrets() {
+        if (!securityDisabled && (!StringUtils.hasText(apiKey) || !StringUtils.hasText(webhookSecret))) {
+            throw new IllegalStateException(
+                    "Defina FISCAL_IMPLIFY_API_KEY e FISCAL_IMPLIFY_WEBHOOK_SECRET: nenhuma rota fica aberta por configuração vazia.");
+        }
+    }
+
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public SecurityFilterChain healthSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -58,7 +68,7 @@ public class SecurityConfig {
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 1)
     public SecurityFilterChain webhookSecurityFilterChain(HttpSecurity http) throws Exception {
-        if (securityDisabled || !org.springframework.util.StringUtils.hasText(webhookSecret)) {
+        if (securityDisabled) {
             return http.securityMatcher("/webhook/**").authorizeHttpRequests(a -> a.anyRequest().permitAll())
                     .csrf(AbstractHttpConfigurer::disable).build();
         }
@@ -92,7 +102,7 @@ public class SecurityConfig {
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 3)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
-        if (securityDisabled || !org.springframework.util.StringUtils.hasText(apiKey)) {
+        if (securityDisabled) {
             return http.securityMatcher("/companies/**", "/nfce/**", "/nfe/**")
                     .authorizeHttpRequests(a -> a.anyRequest().permitAll())
                     .csrf(AbstractHttpConfigurer::disable).build();

@@ -1,0 +1,100 @@
+{
+  "company": {
+    "cnpj": "PREENCHER",
+    "legalName": "PREENCHER",
+    "tradeName": null,
+    "stateRegistration": "PREENCHER",
+    "taxRegimeCode": null,
+    "ibsCbsRegimeCode": null,
+    "icmsBaseIncludesIbsCbs": null,
+    "address": {
+      "street": "PREENCHER",
+      "number": "PREENCHER",
+      "complement": null,
+      "district": "PREENCHER",
+      "cityCode": "2304400",
+      "cityName": "Fortaleza",
+      "state": "CE",
+      "zipCode": "PREENCHER",
+      "phone": null
+    }
+  },
+  "series": 889,
+  "nextNumber": null,
+  "certificateFile": "certificado.pfx",
+  "taxRules": [],
+  "idempotencyKey": "primeira-nota-001",
+  "invoice": {
+    "operationNature": "Venda de mercadoria",
+    "purpose": "NORMAL",
+    "presence": "IN_PERSON",
+    "finalConsumer": false,
+    "recipient": {
+      "document": "PREENCHER",
+      "name": "PREENCHER",
+      "stateRegistrationIndicator": "TAXPAYER",
+      "stateRegistration": "PREENCHER",
+      "email": null,
+      "address": {
+        "street": "PREENCHER",
+        "number": "PREENCHER",
+        "complement": null,
+        "district": "PREENCHER",
+        "cityCode": "2304400",
+        "cityName": "Fortaleza",
+        "state": "CE",
+        "zipCode": "PREENCHER",
+        "phone": null
+      }
+    },
+    "items": [
+      {
+        "productCode": "PREENCHER",
+        "description": "PREENCHER",
+        "ncm": "PREENCHER",
+        "gtin": "SEM GTIN",
+        "unit": "UN",
+        "quantity": 1,
+        "unitPrice": null,
+        "discount": 0,
+        "taxOverride": {
+          "cfop": null,
+          "origin": null,
+          "cest": null,
+          "benefitCode": null,
+          "simplesActivityCode": null,
+          "icms": {
+            "code": null,
+            "baseMode": null,
+            "rate": null,
+            "baseReduction": null,
+            "deferralRate": null,
+            "povertyFundRate": null,
+            "simplesCreditRate": null
+          },
+          "substitution": null,
+          "destination": null,
+          "ipi": null,
+          "pis": { "cst": null, "rate": null, "icmsExcludedFromBase": null },
+          "cofins": { "cst": null, "rate": null, "icmsExcludedFromBase": null },
+          "ibsCbs": {
+            "cst": null,
+            "classification": null,
+            "ibsStateRate": null,
+            "ibsCityRate": null,
+            "cbsRate": null,
+            "ibsReduction": null,
+            "cbsReduction": null,
+            "simplesIbsRate": null,
+            "simplesCbsRate": null
+          },
+          "legalNote": null
+        }
+      }
+    ],
+    "freight": { "mode": "NO_FREIGHT" },
+    "payments": [ { "method": "CASH", "amount": null } ],
+    "additionalInfo": "Nota de teste em homologacao",
+    "externalReference": "primeira-nota"
+  }
+}

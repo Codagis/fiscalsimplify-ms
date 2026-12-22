@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Segredos e dados locais ###
+.env
+/storage-local/
+/homologacao/
+*.pfx
+*.p12

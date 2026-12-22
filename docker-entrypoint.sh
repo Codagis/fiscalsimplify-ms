@@ -5,7 +5,7 @@ PORT="${PORT:-8080}"
 
 JVM_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=65.0 -XX:InitialRAMPercentage=25.0 \
 -XX:+UseG1GC -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m \
--XX:MaxGCPauseMillis=200 -Xss512k -Dspring.backgroundpreinitializer.ignore=true"
+-XX:MaxGCPauseMillis=200 -Xss512k -Dspring.backgroundpreinitializer.ignore=true -Dpdfbox.fontcache=/tmp"
 
 POSTGRES_HOST="${PGHOST:-${DB_HOST}}"
 
@@ -26,7 +26,7 @@ if [ -n "${POSTGRES_HOST}" ] && [ "${POSTGRES_HOST}" != "localhost" ] && [ "${PO
 fi
 
 echo "=============================================="
-echo " Fiscalimplify - iniciando no Railway"
+echo " Fiscalimplify - iniciando em container"
 echo " PORT=${PORT}"
 echo " SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-<nao definido>}"
 

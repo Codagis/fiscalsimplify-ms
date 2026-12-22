@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<meta name="color-scheme" content="dark">
+	<title>Cadastro de empresas</title>
+	<link rel="icon" href="data:,">
+	<link rel="stylesheet" href="panel.css">
+	<script type="module" src="panel.js"></script>
+</head>
+<body>
+	<header class="top">
+		<h1>Cadastro de empresas</h1>
+		<div id="session"><span id="person"></span><button type="button" id="leave" class="ghost">Sair</button></div>
+	</header>
+	<div class="shell">
+		<nav class="companies" aria-label="Empresas cadastradas">
+			<button type="button" id="new-company">+ Nova empresa</button>
+			<label id="search-box" hidden>Buscar<input id="search" type="search" placeholder="Nome ou CNPJ" autocomplete="off"></label>
+			<ul id="companies"></ul>
+			<button type="button" id="more" class="ghost" hidden>Mostrar mais</button>
+		</nav>
+		<main>
+			<div class="company-head">
+				<div>
+					<h2 id="company-name">Nova empresa</h2>
+					<p id="company-status">Comece pelos dados. As outras etapas abrem depois de salvar.</p>
+				</div>
+				<span id="company-pill" class="pill" hidden></span>
+			</div>
+			<nav class="steps" aria-label="Etapas do cadastro">
+				<button type="button" data-step="data">Dados<small></small></button>
+				<button type="button" data-step="certificate">Certificado<small></small></button>
+				<button type="button" data-step="issuance">Emissão<small></small></button>
+				<button type="button" data-step="taxes">Tributação<small></small></button>
+				<button type="button" data-step="applications">Aplicações<small></small></button>
+			</nav>
+			<div id="message" class="note bad" role="alert" tabindex="-1" hidden></div>
+
+			<form id="data" class="step" novalidate>
+				<fieldset>
+					<legend>Identificação</legend>
+					<label class="w4">CNPJ<input name="cnpj" maxlength="18" autocomplete="off" required></label>
+					<label class="w4">Inscrição Estadual<input name="stateRegistration" maxlength="18" autocomplete="off" required><small id="registration-hint">No Ceará, os 9 dígitos do CGF.</small></label>
+					<label class="w4"><span>Telefone <em>opcional</em></span><input name="address.phone" type="tel" maxlength="20" autocomplete="off"></label>
+					<label class="w6">Razão social<input name="legalName" maxlength="60" autocomplete="off" required></label>
+					<label class="w6"><span>Nome fantasia <em>opcional</em></span><input name="tradeName" maxlength="60" autocomplete="off"></label>
+				</fieldset>
+				<fieldset>
+					<legend>Endereço</legend>
+					<label class="w3">CEP<input name="address.zipCode" inputmode="numeric" maxlength="9" autocomplete="off" required></label>
+					<label class="w3">UF<select name="address.state" required></select></label>
+					<label class="w6">Município<select name="address.cityCode" required></select></label>
+					<label class="w8">Logradouro<input name="address.street" maxlength="60" autocomplete="off" required></label>
+					<label class="w4">Número<input name="address.number" maxlength="60" autocomplete="off" required></label>
+					<label class="w6">Bairro<input name="address.district" maxlength="60" autocomplete="off" required></label>
+					<label class="w6"><span>Complemento <em>opcional</em></span><input name="address.complement" maxlength="60" autocomplete="off"></label>
+				</fieldset>
+				<fieldset>
+					<legend>Regime tributário</legend>
+					<p class="w12 hint">Confirme estas respostas com a contadora.</p>
+					<div class="w12 choices cards" role="radiogroup" aria-label="Regime tributário (CRT)" data-required="taxRegimeCode">
+						<label><input type="radio" name="taxRegimeCode" value="1" data-type="number"><span>Simples Nacional<small>CRT 1</small></span></label>
+						<label><input type="radio" name="taxRegimeCode" value="2" data-type="number"><span>Simples, excesso de sublimite<small>CRT 2</small></span></label>
+						<label><input type="radio" name="taxRegimeCode" value="3" data-type="number"><span>Regime normal<small>CRT 3</small></span></label>
+						<label><input type="radio" name="taxRegimeCode" value="4" data-type="number"><span>MEI<small>CRT 4</small></span></label>
+					</div>
+					<label class="w12"><span>Regime de apuração do IBS e da CBS <em>opcional</em></span><select name="ibsCbsRegimeCode"></select></label>
+					<div class="w12 field">IBS e CBS entram na base do ICMS?
+						<div class="choices" role="radiogroup" aria-label="IBS e CBS entram na base do ICMS?">
+							<label><input type="radio" name="icmsBaseIncludesIbsCbs" value="true" data-type="boolean"><span>Sim</span></label>
+							<label><input type="radio" name="icmsBaseIncludesIbsCbs" value="false" data-type="boolean"><span>Não</span></label>
+							<label><input type="radio" name="icmsBaseIncludesIbsCbs" value="" data-type="boolean" checked><span>Ainda não definido</span></label>
+						</div>
+						<small>Sem essa resposta, empresa do regime normal não emite a partir de 01/01/2027.</small>
+					</div>
+				</fieldset>
+				<footer><button type="button" class="ghost" id="discard">Descartar alterações</button><button type="submit">Salvar empresa</button></footer>
+			</form>
+
+			<form id="certificate" class="step" novalidate hidden>
+				<div id="current-certificate" class="card" hidden></div>
+				<fieldset>
+					<legend id="certificate-legend">Enviar certificado A1</legend>
+					<label class="w12 drop" id="drop"><input type="file" name="file" accept=".pfx,.p12" required>
+						<strong id="file-name">Escolher arquivo .pfx ou .p12</strong><small>Ou arraste o arquivo até aqui. O certificado precisa ser do mesmo CNPJ da empresa.</small></label>
+					<label class="w8">Senha do certificado<input type="password" name="password" autocomplete="new-password" required></label>
+					<div class="w4 beside"><button type="button" class="ghost" id="reveal" aria-pressed="false">Mostrar senha</button></div>
+					<p class="w12 hint">O arquivo e a senha são guardados cifrados. Eles não aparecem de novo nesta tela.</p>
+				</fieldset>
+				<footer><button type="submit">Enviar certificado</button></footer>
+			</form>
+
+			<form id="issuance" class="step" novalidate hidden>
+				<fieldset>
+					<legend>Ambiente das notas</legend>
+					<div class="w12 choices cards two" role="radiogroup" aria-label="Ambiente das notas" data-required="environment">
+						<label><input type="radio" name="environment" value="HOMOLOGATION"><span>Homologação<small>Notas de teste, sem valor fiscal</small></span></label>
+						<label><input type="radio" name="environment" value="PRODUCTION"><span>Produção<small>Notas de verdade, com valor fiscal</small></span></label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend>Numeração</legend>
+					<label class="w4">Série<input name="defaultSeries" data-type="number" inputmode="numeric" maxlength="3" autocomplete="off" required><small>De 0 a 889.</small></label>
+					<label class="w8"><span>Mudar o próximo número <em>opcional</em></span><input name="nextNumber" data-type="number" inputmode="numeric" maxlength="9" autocomplete="off"><small id="number-hint"></small></label>
+				</fieldset>
+				<footer><button type="submit">Salvar emissão</button></footer>
+			</form>
+
+			<section id="taxes" class="step" hidden>
+				<div id="rules">
+					<div class="bar"><p class="hint">Cada regra diz como tributar um produto ou NCM. Os valores vêm da contadora. Sem regra, a plataforma precisa mandar a tributação em cada nota.</p><button type="button" id="new-rule">+ Nova regra</button></div>
+					<ul id="rule-list" class="cards-list"></ul>
+				</div>
+				<form id="rule" novalidate hidden>
+					<h3>Nova regra de tributação</h3>
+					<fieldset>
+						<legend>Quando usar</legend>
+						<div class="w6 field">A regra vale para
+							<div class="choices" role="radiogroup" aria-label="A regra vale para">
+								<label><input type="radio" name="_target" value="ncm" checked><span>Um NCM</span></label>
+								<label><input type="radio" name="_target" value="product"><span>Um produto</span></label>
+							</div>
+						</div>
+						<label class="w6" data-when="ncm">NCM<input name="ncm" inputmode="numeric" maxlength="10" autocomplete="off" required><small>8 dígitos.</small></label>
+						<label class="w6" data-when="product">Código do produto<input name="productCode" maxlength="60" autocomplete="off" required><small>O mesmo código que vai na nota.</small></label>
+						<div class="w6 field">Destino da venda
+							<div class="choices" role="radiogroup" aria-label="Destino da venda" data-required="operationScope">
+								<label><input type="radio" name="operationScope" value="INTRASTATE"><span>Mesmo estado</span></label>
+								<label><input type="radio" name="operationScope" value="INTERSTATE"><span>Outro estado</span></label>
+							</div>
+						</div>
+						<label class="w6" data-when="interstate"><span>UF de destino <em>opcional</em></span><select name="destinationState"></select></label>
+						<div class="w12 field">Quem compra
+							<div class="choices" role="radiogroup" aria-label="Quem compra" data-required="recipientType">
+								<label><input type="radio" name="recipientType" value="TAXPAYER"><span>Contribuinte do ICMS</span></label>
+								<label><input type="radio" name="recipientType" value="EXEMPT"><span>Contribuinte isento de inscrição</span></label>
+								<label><input type="radio" name="recipientType" value="NON_TAXPAYER"><span>Não contribuinte</span></label>
+							</div>
+						</div>
+						<label class="w6">Vale a partir de<input type="date" name="validFrom" required></label>
+						<label class="w6"><span>Vale até <em>opcional</em></span><input type="date" name="validTo"></label>
+					</fieldset>
+					<fieldset>
+						<legend>Produto e ICMS</legend>
+						<label class="w3">CFOP<input name="definition.cfop" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+						<label class="w9">Origem da mercadoria<select name="definition.origin" required></select></label>
+						<label class="w12"><span id="icms-label">CST do ICMS</span><select name="definition.icms.code" required></select></label>
+						<label class="w8" data-when="rate">Modalidade da base<select name="definition.icms.baseMode"></select></label>
+						<label class="w4" data-when="rate">Alíquota (%)<input name="definition.icms.rate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4" data-when="reduction">Redução da base (%)<input name="definition.icms.baseReduction" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4" data-when="deferral">Diferimento (%)<input name="definition.icms.deferralRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4" data-when="credit">Crédito do Simples (%)<input name="definition.icms.simplesCreditRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4" data-when="fund"><span>FECOP (%) <em>opcional</em></span><input name="definition.icms.povertyFundRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4"><span>CEST <em id="cest-optional">opcional</em></span><input name="definition.cest" inputmode="numeric" maxlength="9" autocomplete="off"></label>
+						<label class="w4"><span>Benefício fiscal, cBenef <em>opcional</em></span><input name="definition.benefitCode" maxlength="10" autocomplete="off"></label>
+						<label class="w12 check" data-when="open"><input type="checkbox" name="_substitution"> Tem substituição tributária</label>
+					</fieldset>
+					<fieldset data-when="substitution">
+						<legend>Substituição tributária</legend>
+						<label class="w8">Modalidade da base<select name="definition.substitution.baseMode" required></select></label>
+						<label class="w4">Alíquota (%)<input name="definition.substitution.rate" data-type="percent" inputmode="decimal" autocomplete="off" required></label>
+						<label class="w4">Alíquota da operação própria (%)<input name="definition.substitution.ownOperationRate" data-type="percent" inputmode="decimal" autocomplete="off" required></label>
+						<label class="w4"><span>MVA (%) <em>opcional</em></span><input name="definition.substitution.addedValueMargin" data-type="number" data-decimal inputmode="decimal" autocomplete="off"></label>
+						<label class="w4"><span>Redução da base (%) <em>opcional</em></span><input name="definition.substitution.baseReduction" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w4"><span>FECOP (%) <em>opcional</em></span><input name="definition.substitution.povertyFundRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+					</fieldset>
+					<fieldset data-when="destination">
+						<legend>Diferença de alíquota (DIFAL)</legend>
+						<label class="w4">Alíquota interna do destino (%)<input name="definition.destination.internalRate" data-type="percent" inputmode="decimal" autocomplete="off" required></label>
+						<label class="w4">Alíquota interestadual (%)<input name="definition.destination.interstateRate" data-type="percent" inputmode="decimal" autocomplete="off" required></label>
+						<label class="w4"><span>FECOP do destino (%) <em>opcional</em></span><input name="definition.destination.povertyFundRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<div class="w12 field">O imposto do destino entra na própria base?
+							<div class="choices" role="radiogroup" aria-label="O imposto do destino entra na própria base?" data-required="definition.destination.taxIncludedInBase">
+								<label><input type="radio" name="definition.destination.taxIncludedInBase" value="true" data-type="boolean"><span>Sim</span></label>
+								<label><input type="radio" name="definition.destination.taxIncludedInBase" value="false" data-type="boolean"><span>Não</span></label>
+							</div>
+						</div>
+					</fieldset>
+					<fieldset data-when="contributions">
+						<legend>PIS e COFINS</legend>
+						<label class="w3">CST do PIS<input name="definition.pis.cst" inputmode="numeric" maxlength="2" autocomplete="off" required></label>
+						<label class="w3">Alíquota do PIS (%)<input name="definition.pis.rate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<div class="w6 field">ICMS sai da base do PIS?
+							<div class="choices" role="radiogroup" aria-label="ICMS sai da base do PIS?">
+								<label><input type="radio" name="definition.pis.icmsExcludedFromBase" value="true" data-type="boolean"><span>Sim</span></label>
+								<label><input type="radio" name="definition.pis.icmsExcludedFromBase" value="false" data-type="boolean"><span>Não</span></label>
+							</div>
+						</div>
+						<label class="w3">CST da COFINS<input name="definition.cofins.cst" inputmode="numeric" maxlength="2" autocomplete="off" required></label>
+						<label class="w3">Alíquota da COFINS (%)<input name="definition.cofins.rate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<div class="w6 field">ICMS sai da base da COFINS?
+							<div class="choices" role="radiogroup" aria-label="ICMS sai da base da COFINS?">
+								<label><input type="radio" name="definition.cofins.icmsExcludedFromBase" value="true" data-type="boolean"><span>Sim</span></label>
+								<label><input type="radio" name="definition.cofins.icmsExcludedFromBase" value="false" data-type="boolean"><span>Não</span></label>
+							</div>
+						</div>
+						<p class="w12 hint">Alíquota só nos CST 01, 02 e 49 a 99. Regra que começa em 2027 não pede PIS e COFINS.</p>
+					</fieldset>
+					<fieldset data-when="ibs">
+						<legend>IBS e CBS</legend>
+						<label class="w12 check" data-when="ibs-choice"><input type="checkbox" name="_ibsCbs"> Informar IBS e CBS</label>
+						<div class="w12 inner" data-when="ibs-fields">
+							<label class="w6">CST<input name="definition.ibsCbs.cst" inputmode="numeric" maxlength="3" autocomplete="off" required><small>3 dígitos.</small></label>
+							<label class="w6">Classificação tributária (cClassTrib)<input name="definition.ibsCbs.classification" inputmode="numeric" maxlength="6" autocomplete="off" required><small>6 dígitos.</small></label>
+							<label class="w4" data-when="ibs-regular">IBS estadual (%)<input name="definition.ibsCbs.ibsStateRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w4" data-when="ibs-regular">IBS municipal (%)<input name="definition.ibsCbs.ibsCityRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w4" data-when="ibs-regular">CBS (%)<input name="definition.ibsCbs.cbsRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w6" data-when="ibs-regular"><span>Redução do IBS (%) <em>opcional</em></span><input name="definition.ibsCbs.ibsReduction" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w6" data-when="ibs-regular"><span>Redução da CBS (%) <em>opcional</em></span><input name="definition.ibsCbs.cbsReduction" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w6" data-when="ibs-simples">IBS efetivo no Simples (%)<input name="definition.ibsCbs.simplesIbsRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+							<label class="w6" data-when="ibs-simples">CBS efetiva no Simples (%)<input name="definition.ibsCbs.simplesCbsRate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						</div>
+					</fieldset>
+					<fieldset>
+						<legend>IPI e observações</legend>
+						<label class="w12 check"><input type="checkbox" name="_ipi"> A empresa destaca IPI neste produto</label>
+						<label class="w4" data-when="ipi">CST do IPI<input name="definition.ipi.cst" inputmode="numeric" maxlength="2" autocomplete="off" required></label>
+						<label class="w4" data-when="ipi">Enquadramento legal (cEnq)<input name="definition.ipi.framework" inputmode="numeric" maxlength="3" autocomplete="off" required></label>
+						<label class="w4" data-when="ipi">Alíquota (%)<input name="definition.ipi.rate" data-type="percent" inputmode="decimal" autocomplete="off"></label>
+						<label class="w12" data-when="simples-activity"><span>Atividade do Simples Nacional <em>opcional</em></span><select name="definition.simplesActivityCode"></select></label>
+						<label class="w12"><span>Observação legal impressa na nota <em>opcional</em></span><textarea name="definition.legalNote" rows="3" maxlength="500"></textarea></label>
+					</fieldset>
+					<footer><button type="button" class="ghost" id="cancel-rule">Cancelar</button><button type="submit">Salvar regra</button></footer>
+				</form>
+			</section>
+
+			<section id="applications" class="step" hidden>
+				<p class="hint">Escolha quais sistemas podem emitir notas por esta empresa.</p>
+				<ul id="application-list" class="cards-list"></ul>
+				<form id="application" novalidate>
+					<fieldset>
+						<legend>Cadastrar outra aplicação</legend>
+						<label class="w6">Client ID<input name="clientId" maxlength="100" autocomplete="off" required><small>Igual ao do client criado no Keycloak.</small></label>
+						<label class="w6">Nome<input name="name" maxlength="120" autocomplete="off" required><small>Como você vai reconhecer o sistema.</small></label>
+					</fieldset>
+					<footer><button type="submit">Cadastrar e autorizar</button></footer>
+				</form>
+			</section>
+		</main>
+	</div>
+	<div id="toast" role="status"></div>
+	<dialog id="dialog">
+		<form method="dialog">
+			<h3></h3>
+			<p></p>
+			<label hidden>Último dia de validade<input type="date" name="date"></label>
+			<footer><button type="submit" value="" class="ghost" formnovalidate>Voltar</button><button type="submit" value="ok" id="dialog-ok"></button></footer>
+		</form>
+	</dialog>
+</body>
+</html>

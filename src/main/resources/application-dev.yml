@@ -1,7 +1,11 @@
 fiscalimplify:
   api:
-    key: ${FISCAL_IMPLIFY_API_KEY:dev-api-key-vendalume}
+    key: ${FISCAL_IMPLIFY_API_KEY}
   webhook:
-    secret: ${FISCAL_IMPLIFY_WEBHOOK_SECRET:dev-webhook-secret}
+    secret: ${FISCAL_IMPLIFY_WEBHOOK_SECRET}
   security:
     disable: ${FISCAL_IMPLIFY_SECURITY_DISABLE:false}
+
+fiscalsimplify:
+  panel:
+    public-url: ${FISCALSIMPLIFY_PUBLIC_URL:http://localhost:${PORT:8081}/simplify}

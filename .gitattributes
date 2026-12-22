@@ -1,3 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
 docker-entrypoint.sh text eol=lf
+/docker/**/*.sh text eol=lf
+/docker/caddy/Caddyfile text eol=lf

@@ -2,6 +2,8 @@ package com.fiscalimplify.fiscalimplify.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
@@ -25,7 +27,8 @@ import java.util.stream.Collectors;
  * @author Fiscalimplify
  * @version 1.0
  */
-@RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
+@RestControllerAdvice(basePackages = "com.fiscalimplify.fiscalimplify.controller")
 @Slf4j
 public class ApiExceptionHandler {
 

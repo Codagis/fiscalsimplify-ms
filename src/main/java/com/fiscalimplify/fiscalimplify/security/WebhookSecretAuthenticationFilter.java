@@ -14,6 +14,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Collections;
 
 /**
@@ -36,7 +38,7 @@ public class WebhookSecretAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String secret = request.getHeader(WEBHOOK_SECRET_HEADER);
 
-        if (StringUtils.hasText(validWebhookSecret) && validWebhookSecret.equals(secret)) {
+        if (StringUtils.hasText(validWebhookSecret) && secret != null && MessageDigest.isEqual(validWebhookSecret.getBytes(StandardCharsets.UTF_8), secret.getBytes(StandardCharsets.UTF_8))) {
             UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                     "webhook-nuvemfiscal",
                     null,

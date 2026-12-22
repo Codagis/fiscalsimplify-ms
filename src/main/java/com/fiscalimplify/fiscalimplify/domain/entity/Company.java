@@ -14,18 +14,18 @@ import java.util.UUID;
  * @author Fiscalimplify
  * @version 1.0
  */
-@Entity
-@Table(name = "empresas", indexes = {
-        @Index(name = "idx_empresas_cnpj", columnList = "cnpj"),
-        @Index(name = "idx_empresas_razao_social", columnList = "razao_social"),
-        @Index(name = "idx_empresas_nome_fantasia", columnList = "nome_fantasia"),
-        @Index(name = "idx_empresas_inscricao_estadual", columnList = "inscricao_estadual"),
-        @Index(name = "idx_empresas_uf", columnList = "uf"),
-        @Index(name = "idx_empresas_codigo_municipio", columnList = "codigo_municipio"),
-        @Index(name = "idx_empresas_crt", columnList = "crt"),
-        @Index(name = "idx_empresas_registrada_nuvem", columnList = "registrada_nuvem"),
-        @Index(name = "idx_empresas_criado_em", columnList = "criado_em"),
-        @Index(name = "idx_empresas_atualizado_em", columnList = "atualizado_em")
+@Entity(name = "LegacyCompany")
+@Table(name = "company", indexes = {
+        @Index(name = "ix_company_cnpj", columnList = "cnpj"),
+        @Index(name = "ix_company_legal_name", columnList = "legal_name"),
+        @Index(name = "ix_company_trade_name", columnList = "trade_name"),
+        @Index(name = "ix_company_state_registration", columnList = "state_registration"),
+        @Index(name = "ix_company_state", columnList = "state"),
+        @Index(name = "ix_company_city_code", columnList = "city_code"),
+        @Index(name = "ix_company_tax_regime_code", columnList = "tax_regime_code"),
+        @Index(name = "ix_company_registrada_nuvem", columnList = "registrada_nuvem"),
+        @Index(name = "ix_company_created_at", columnList = "created_at"),
+        @Index(name = "ix_company_updated_at", columnList = "updated_at")
 })
 @Getter
 @Setter
@@ -38,34 +38,34 @@ public class Company {
     @Column(nullable = false, unique = true, length = 14)
     private String cnpj;
 
-    @Column(nullable = false, name = "razao_social", length = 200)
+    @Column(nullable = false, name = "legal_name", length = 200)
     private String razaoSocial;
 
-    @Column(name = "nome_fantasia", length = 200)
+    @Column(name = "trade_name", length = 200)
     private String nomeFantasia;
 
-    @Column(name = "inscricao_estadual", length = 14)
+    @Column(name = "state_registration", length = 14)
     private String inscricaoEstadual;
 
-    @Column(length = 2)
+    @Column(name = "state", length = 2)
     private String uf;
 
-    @Column(name = "codigo_municipio", length = 7)
+    @Column(name = "city_code", length = 7)
     private String codigoMunicipio;
 
-    @Column(name = "nome_municipio", length = 100)
+    @Column(name = "city_name", length = 100)
     private String nomeMunicipio;
 
-    @Column(name = "crt")
+    @Column(name = "tax_regime_code")
     private Integer crt;
 
     @Column(nullable = false, name = "registrada_nuvem")
     private Boolean registradaNuvem = false;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant criadoEm;
 
-    @Column(name = "atualizado_em")
+    @Column(name = "updated_at")
     private Instant atualizadoEm;
 
     @PrePersist

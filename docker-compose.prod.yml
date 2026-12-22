@@ -1,0 +1,101 @@
+# Complemento para a VPS: acrescenta a API e o HTTPS, e fecha o banco para fora do Docker.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  postgres:
+    ports: !reset []
+
+  keycloak:
+    command: ["start", "--import-realm"]
+    environment:
+      KC_HOSTNAME: https://${AUTH_DOMAIN:?defina no .env}
+      KC_HOSTNAME_ADMIN: http://localhost:8180
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      PLATFORM_URL: ${PLATFORM_URL:?defina no .env}
+
+  api:
+    build: .
+    image: fiscalsimplify-api
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1500m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    environment:
+      PORT: "8081"
+      SPRING_PROFILES_ACTIVE: homolog
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE:-fiscaldb}
+      DB_USERNAME: ${DB_USERNAME:?defina no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina no .env}
+      FISCAL_IMPLIFY_API_KEY: ${FISCAL_IMPLIFY_API_KEY:?defina no .env}
+      FISCAL_IMPLIFY_WEBHOOK_SECRET: ${FISCAL_IMPLIFY_WEBHOOK_SECRET:?defina no .env}
+      NUVEM_CLIENT_ID: ${NUVEM_CLIENT_ID:?defina no .env}
+      NUVEM_CLIENT_SECRET: ${NUVEM_CLIENT_SECRET:?defina no .env}
+      FISCALSIMPLIFY_PUBLIC_URL: https://${API_DOMAIN:?defina no .env}/simplify
+      FISCALSIMPLIFY_OIDC_ISSUER_URI: https://${AUTH_DOMAIN:?defina no .env}/realms/fiscalsimplify
+      FISCALSIMPLIFY_ADMIN_ROLE: ${FISCALSIMPLIFY_ADMIN_ROLE:-fiscal-admin}
+      FISCALSIMPLIFY_CERT_MASTER_KEY: ${FISCALSIMPLIFY_CERT_MASTER_KEY:?defina no .env}
+      FISCALSIMPLIFY_CERT_PREVIOUS_MASTER_KEY: ${FISCALSIMPLIFY_CERT_PREVIOUS_MASTER_KEY:-}
+      FISCALSIMPLIFY_STORAGE_TYPE: ${FISCALSIMPLIFY_STORAGE_TYPE:-LOCAL}
+      FISCALSIMPLIFY_STORAGE_DIRECTORY: /data/storage
+      FISCALSIMPLIFY_R2_ACCOUNT_ID: ${FISCALSIMPLIFY_R2_ACCOUNT_ID:-}
+      FISCALSIMPLIFY_R2_ACCESS_KEY_ID: ${FISCALSIMPLIFY_R2_ACCESS_KEY_ID:-}
+      FISCALSIMPLIFY_R2_SECRET_ACCESS_KEY: ${FISCALSIMPLIFY_R2_SECRET_ACCESS_KEY:-}
+      FISCALSIMPLIFY_R2_BUCKET: ${FISCALSIMPLIFY_R2_BUCKET:-}
+      FISCALSIMPLIFY_TECH_CNPJ: ${FISCALSIMPLIFY_TECH_CNPJ:-}
+      FISCALSIMPLIFY_TECH_CONTACT: ${FISCALSIMPLIFY_TECH_CONTACT:-}
+      FISCALSIMPLIFY_TECH_EMAIL: ${FISCALSIMPLIFY_TECH_EMAIL:-}
+      FISCALSIMPLIFY_TECH_PHONE: ${FISCALSIMPLIFY_TECH_PHONE:-}
+      FISCALSIMPLIFY_CSRT_ID: ${FISCALSIMPLIFY_CSRT_ID:-}
+      FISCALSIMPLIFY_CSRT_VALUE: ${FISCALSIMPLIFY_CSRT_VALUE:-}
+    volumes:
+      - api-storage:/data/storage
+    networks: [data, edge]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /simplify/health HTTP/1.0\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *' 200'* ]]"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?defina no .env}
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?defina no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      edge:
+        # A API busca as chaves do Keycloak pelo endereco publico sem sair da VPS.
+        aliases: ["${AUTH_DOMAIN:?defina no .env}"]
+    depends_on: [api, keycloak]
+
+volumes:
+  api-storage:
+  caddy-data:
+  caddy-config:
+
+networks:
+  data:
+    internal: true

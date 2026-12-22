@@ -1,0 +1,70 @@
+# Tudo que nao e a API: PostgreSQL e Keycloak. Portas abertas somente para o proprio computador.
+#   docker compose up -d
+# Na VPS, some o docker-compose.prod.yml (API e HTTPS). Veja docs/GUIA_DO_USUARIO.md, secao 0.
+name: fiscalsimplify
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  postgres:
+    <<: *defaults
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?defina no .env}
+      DB_USERNAME: ${DB_USERNAME:?defina no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina no .env}
+      DB_DATABASE: ${DB_DATABASE:-fiscaldb}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?defina no .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  keycloak:
+    <<: *defaults
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina no .env}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?defina no .env}
+      KC_HEALTH_ENABLED: "true"
+      # Endereco da plataforma que faz o login do administrador; usado na importacao do realm.
+      PLATFORM_URL: ${PLATFORM_URL:-http://localhost:3000}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./docker/keycloak/realm-fiscalsimplify.json:/opt/keycloak/data/import/realm-fiscalsimplify.json:ro
+    networks: [data, edge]
+    mem_limit: 1500m
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  postgres-data:
+
+networks:
+  data:
+  edge:
